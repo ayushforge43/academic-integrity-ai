@@ -1,3 +1,21 @@
+# \# Academic Integrity AI
+
+# 
+
+# \## Live Website
+
+# 
+
+# https://academic-integrity-ai.onrender.com
+
+# 
+
+# \## GitHub Repository
+
+# 
+
+# https://github.com/ayushforge43/academic-integrity-ai
+
 # Academic Integrity AI
 
 A web-based platform that lets teachers upload student assignments,
@@ -6,12 +24,12 @@ analyzes each one for AI-assistance indicators and potential plagiarism,
 and gives teachers a structured (but always optional) workflow to review
 and document their decision on flagged work.
 
-> AI detection and similarity scores are **indicators, not proof of
-> misconduct**. The tool never declares a student guilty -- every review
+> AI detection and similarity scores are \*\*indicators, not proof of
+> misconduct\*\*. The tool never declares a student guilty -- every review
 > case starts `OPEN` with a `PENDING` decision, and only a human teacher
 > can change that.
 
----
+\---
 
 ## Table of contents
 
@@ -31,7 +49,7 @@ and document their decision on flagged work.
 14. [Limitations -- read before relying on this for real decisions](#limitations)
 15. [Future improvements](#future-improvements)
 
----
+\---
 
 ## How it works
 
@@ -86,66 +104,66 @@ Overall Risk: MEDIUM
 
 ## Features
 
-- Upload assignments, essays, research papers, project reports, or
-  source code (PDF, DOCX, TXT, PY, JAVA, CPP, C, JS, HTML, CSS, MD)
-- Automatic text extraction with friendly errors instead of crashes
-- **AI-assistance indicator**: an explainable heuristic (LOW / MEDIUM /
-  HIGH / CRITICAL) combining several independent signals -- formulaic
-  phrasing, sentence-length uniformity, repeated openings, vocabulary
-  diversity, abrupt style shifts, template-style headings for prose;
-  comment density, line-length uniformity, naming style, and boilerplate
-  comment phrasing for code. Never claims to prove AI use.
-- **Internal similarity**: compares the new upload against *every* other
-  work already in the system (not just this teacher's own uploads),
-  blending TF-IDF cosine similarity with a sequence match
-- **External source check**: optional (SerpAPI), and honest when it
-  isn't configured rather than pretending to have searched the web
-- **Overall risk** (LOW/MEDIUM/HIGH/CRITICAL): the worst of the three
-  signals above, computed automatically, never hand-set
-- **Review case workflow**: for MEDIUM-risk-or-above work, a teacher can
-  open a case to track status (`OPEN` / `IN_REVIEW` / `CLEARED` /
-  `CONFIRMED_CONCERN`), priority (`NORMAL` / `HIGH` / `CRITICAL`), notes,
-  and a final decision (`PENDING` / `NO_ACTION` / `WARNING` /
-  `ACADEMIC_REVIEW_REQUIRED` / `CONFIRMED_CONCERN`) -- filterable by
-  status and priority
-- **Grading**: every uploaded work (not just flagged ones) can be given
-  marks (e.g. out of 100) and/or a Pass/Fail outcome, plus optional
-  grading notes -- entirely manual and independent of the automated
-  integrity analysis; the tool never computes or suggests a grade
-- **Dashboard**: total uploads, analyzed count, open/in-review case
-  counts, high/critical-risk counts, average AI score, average
-  similarity, graded/passed/failed counts, average marks, a
-  risk-distribution chart, and recent activity -- works correctly with
-  zero data
-- **Search, filter, and sort** uploads by student name/ID, title, work
-  type, risk level, review status, grade, and marks
-- **CSV export** of every upload with its scores, risk level, review
-  case status, marks, and pass/fail outcome
-- **Role-based access control**: teacher accounts get the full platform;
-  student-role accounts can log in (to demonstrate RBAC) but get a
-  clean 403 on every teacher/review route
-- Delete an upload (and its analysis, review case, and file) at any time
+* Upload assignments, essays, research papers, project reports, or
+source code (PDF, DOCX, TXT, PY, JAVA, CPP, C, JS, HTML, CSS, MD)
+* Automatic text extraction with friendly errors instead of crashes
+* **AI-assistance indicator**: an explainable heuristic (LOW / MEDIUM /
+HIGH / CRITICAL) combining several independent signals -- formulaic
+phrasing, sentence-length uniformity, repeated openings, vocabulary
+diversity, abrupt style shifts, template-style headings for prose;
+comment density, line-length uniformity, naming style, and boilerplate
+comment phrasing for code. Never claims to prove AI use.
+* **Internal similarity**: compares the new upload against *every* other
+work already in the system (not just this teacher's own uploads),
+blending TF-IDF cosine similarity with a sequence match
+* **External source check**: optional (SerpAPI), and honest when it
+isn't configured rather than pretending to have searched the web
+* **Overall risk** (LOW/MEDIUM/HIGH/CRITICAL): the worst of the three
+signals above, computed automatically, never hand-set
+* **Review case workflow**: for MEDIUM-risk-or-above work, a teacher can
+open a case to track status (`OPEN` / `IN\_REVIEW` / `CLEARED` /
+`CONFIRMED\_CONCERN`), priority (`NORMAL` / `HIGH` / `CRITICAL`), notes,
+and a final decision (`PENDING` / `NO\_ACTION` / `WARNING` /
+`ACADEMIC\_REVIEW\_REQUIRED` / `CONFIRMED\_CONCERN`) -- filterable by
+status and priority
+* **Grading**: every uploaded work (not just flagged ones) can be given
+marks (e.g. out of 100) and/or a Pass/Fail outcome, plus optional
+grading notes -- entirely manual and independent of the automated
+integrity analysis; the tool never computes or suggests a grade
+* **Dashboard**: total uploads, analyzed count, open/in-review case
+counts, high/critical-risk counts, average AI score, average
+similarity, graded/passed/failed counts, average marks, a
+risk-distribution chart, and recent activity -- works correctly with
+zero data
+* **Search, filter, and sort** uploads by student name/ID, title, work
+type, risk level, review status, grade, and marks
+* **CSV export** of every upload with its scores, risk level, review
+case status, marks, and pass/fail outcome
+* **Role-based access control**: teacher accounts get the full platform;
+student-role accounts can log in (to demonstrate RBAC) but get a
+clean 403 on every teacher/review route
+* Delete an upload (and its analysis, review case, and file) at any time
 
 ## Technology stack
 
-| Layer      | Choice |
-|------------|--------|
-| Backend    | Flask 3, Flask-Login, Flask-WTF (CSRF) |
-| Database   | SQLAlchemy / Flask-SQLAlchemy -- SQLite locally, Postgres-ready in prod |
-| Text extraction | `pypdf` (PDF), `python-docx` (DOCX), plain read for text/code files |
-| Similarity | scikit-learn (TF-IDF + cosine similarity) blended with `difflib.SequenceMatcher` |
-| AI indicator | Hand-written, explainable heuristic (no black-box model) |
-| External search | Optional SerpAPI integration (`requests`) |
-| Frontend   | Server-rendered Jinja2 templates, hand-written light-themed CSS with CSS-only charts and subtle animation (no JS framework) |
-| Auth       | Werkzeug password hashing, session-based login, role-based access control |
-| Deployment | Gunicorn, Render-compatible `Procfile` |
-| Testing    | pytest (31 tests) |
+|Layer|Choice|
+|-|-|
+|Backend|Flask 3, Flask-Login, Flask-WTF (CSRF)|
+|Database|SQLAlchemy / Flask-SQLAlchemy -- SQLite locally, Postgres-ready in prod|
+|Text extraction|`pypdf` (PDF), `python-docx` (DOCX), plain read for text/code files|
+|Similarity|scikit-learn (TF-IDF + cosine similarity) blended with `difflib.SequenceMatcher`|
+|AI indicator|Hand-written, explainable heuristic (no black-box model)|
+|External search|Optional SerpAPI integration (`requests`)|
+|Frontend|Server-rendered Jinja2 templates, hand-written light-themed CSS with CSS-only charts and subtle animation (no JS framework)|
+|Auth|Werkzeug password hashing, session-based login, role-based access control|
+|Deployment|Gunicorn, Render-compatible `Procfile`|
+|Testing|pytest (31 tests)|
 
 ## Project structure
 
 ```
 academic-integrity-ai/
-├── app.py                    # Flask app, all routes, run_analysis() pipeline, RBAC
+├── app.py                    # Flask app, all routes, run\_analysis() pipeline, RBAC
 ├── config.py                 # Dev/Production/Testing config classes
 ├── models.py                 # User, StudentWork, WorkAnalysis, ReviewCase, SourceMatch
 ├── requirements.txt          # Runtime dependencies
@@ -156,24 +174,24 @@ academic-integrity-ai/
 ├── .env.example                # Template for local environment variables
 ├── .gitignore
 │
-├── seed_demo.py                 # [DEV-ONLY] demo teacher + student, 2 similar essays, 1 review case
-├── create_teacher.py            # [DEV-ONLY / controlled] create or update a teacher account
-├── reset_teacher.py             # [DEV-ONLY] reset a teacher account's password
-├── reset_users.py               # [DEV-ONLY, DESTRUCTIVE] wipe everything, recreate one demo teacher
-├── check_database.py            # [DEV-ONLY] read-only DB summary
+├── seed\_demo.py                 # \[DEV-ONLY] demo teacher + student, 2 similar essays, 1 review case
+├── create\_teacher.py            # \[DEV-ONLY / controlled] create or update a teacher account
+├── reset\_teacher.py             # \[DEV-ONLY] reset a teacher account's password
+├── reset\_users.py               # \[DEV-ONLY, DESTRUCTIVE] wipe everything, recreate one demo teacher
+├── check\_database.py            # \[DEV-ONLY] read-only DB summary
 │
 ├── utils/
-│   ├── document_extractor.py     # file-type detection + text extraction (PDF/DOCX/text/code)
-│   ├── document_similarity.py    # TF-IDF + sequence-match similarity, risk levels
-│   ├── document_ai_analyzer.py   # explainable AI-assistance heuristic (prose + code paths)
-│   └── external_source_checker.py  # optional SerpAPI-based external search
+│   ├── document\_extractor.py     # file-type detection + text extraction (PDF/DOCX/text/code)
+│   ├── document\_similarity.py    # TF-IDF + sequence-match similarity, risk levels
+│   ├── document\_ai\_analyzer.py   # explainable AI-assistance heuristic (prose + code paths)
+│   └── external\_source\_checker.py  # optional SerpAPI-based external search
 │
 ├── templates/                   # Jinja2 HTML templates (incl. errors.html, restricted.html)
 ├── static/
 │   ├── css/style.css              # light theme, CSS-only bar chart, gauges, animations
 │   └── js/script.js
 ├── tests/
-│   └── test_app.py               # pytest suite (31 tests)
+│   └── test\_app.py               # pytest suite (31 tests)
 ├── instance/                      # SQLite DB lives here locally (git-ignored)
 └── uploads/                       # Uploaded files stored here (git-ignored)
 ```
@@ -185,7 +203,7 @@ git clone <your-repo-url>
 cd academic-integrity-ai
 
 python -m venv venv
-venv\Scripts\activate          # Windows
+venv\\Scripts\\activate          # Windows
 source venv/bin/activate       # macOS / Linux
 
 pip install -r requirements.txt
@@ -205,29 +223,29 @@ Copy `.env.example` to `.env` and fill in what you need:
 cp .env.example .env
 ```
 
-| Variable      | Required?              | Purpose |
-|---------------|-------------------------|---------|
-| `FLASK_ENV`   | No (defaults to `development`) | `development`, `production`, or `testing` |
-| `SECRET_KEY`  | **Yes, in production**  | Flask session/CSRF signing key. The app **refuses to start** in production without it. |
-| `DATABASE_URL`| No (defaults to local SQLite) | Full DB connection string, e.g. a Postgres URL |
-| `SERPAPI_API_KEY` | No | Enables external source checking. Without it, the app is honest that external checking isn't configured. |
-| `DEMO_TEACHER_EMAIL` / `DEMO_TEACHER_PASSWORD` | No | Override the seed/demo teacher credentials |
-| `DEMO_STUDENT_EMAIL` / `DEMO_STUDENT_PASSWORD` | No | Override the seed/demo student credentials |
-| `PORT`        | No (defaults to 5000)   | Port for `python app.py`; Render sets this automatically |
+|Variable|Required?|Purpose|
+|-|-|-|
+|`FLASK\_ENV`|No (defaults to `development`)|`development`, `production`, or `testing`|
+|`SECRET\_KEY`|**Yes, in production**|Flask session/CSRF signing key. The app **refuses to start** in production without it.|
+|`DATABASE\_URL`|No (defaults to local SQLite)|Full DB connection string, e.g. a Postgres URL|
+|`SERPAPI\_API\_KEY`|No|Enables external source checking. Without it, the app is honest that external checking isn't configured.|
+|`DEMO\_TEACHER\_EMAIL` / `DEMO\_TEACHER\_PASSWORD`|No|Override the seed/demo teacher credentials|
+|`DEMO\_STUDENT\_EMAIL` / `DEMO\_STUDENT\_PASSWORD`|No|Override the seed/demo student credentials|
+|`PORT`|No (defaults to 5000)|Port for `python app.py`; Render sets this automatically|
 
-Generate a real `SECRET_KEY` with:
+Generate a real `SECRET\_KEY` with:
 
 ```bash
-python -c "import secrets; print(secrets.token_hex(32))"
+python -c "import secrets; print(secrets.token\_hex(32))"
 ```
 
 ## Running locally
 
 ```bash
 python -m venv venv
-venv\Scripts\activate        # Windows (use `source venv/bin/activate` on macOS/Linux)
+venv\\Scripts\\activate        # Windows (use `source venv/bin/activate` on macOS/Linux)
 pip install -r requirements.txt
-python seed_demo.py
+python seed\_demo.py
 python app.py
 ```
 
@@ -235,14 +253,14 @@ Open **http://127.0.0.1:5000**
 
 ## Demo accounts
 
-`seed_demo.py` creates two **development-only** accounts and is safe to
+`seed\_demo.py` creates two **development-only** accounts and is safe to
 run more than once (it updates existing demo records instead of
 duplicating them):
 
-| Role    | Email                | Password       |
-|---------|-----------------------|----------------|
-| Teacher | teacher@example.com   | ChangeMe@123   |
-| Student | student@example.com   | Student@123    |
+|Role|Email|Password|
+|-|-|-|
+|Teacher|teacher@example.com|ChangeMe@123|
+|Student|student@example.com|Student@123|
 
 The teacher account gets two sample essays (deliberately similar to each
 other, from two different "students") plus a sample review case already
@@ -258,7 +276,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-The suite (`tests/test_app.py`, 31 tests) covers: app startup,
+The suite (`tests/test\_app.py`, 31 tests) covers: app startup,
 registration, duplicate-email rejection, login success/failure,
 unauthorized-route protection, role-based access control (student
 accounts blocked with 403 from every teacher route), automatic analysis
@@ -279,37 +297,39 @@ your local dev database or files.
 
 1. Push this repo to GitHub.
 2. On [render.com](https://render.com): **New → Web Service**, connect
-   the repo.
+the repo.
 3. Settings:
-   - **Build command:** `pip install -r requirements.txt`
-   - **Start command:** `gunicorn app:app` (already in `Procfile`)
-   - **Environment variables:**
-     - `FLASK_ENV=production`
-     - `SECRET_KEY` -- generate one (see above), paste it in
-     - `DATABASE_URL` -- set this if using Postgres (see below)
-     - `SERPAPI_API_KEY` -- optional, for external source checking
+
+   * **Build command:** `pip install -r requirements.txt`
+   * **Start command:** `gunicorn app:app` (already in `Procfile`)
+   * **Environment variables:**
+
+     * `FLASK\_ENV=production`
+     * `SECRET\_KEY` -- generate one (see above), paste it in
+     * `DATABASE\_URL` -- set this if using Postgres (see below)
+     * `SERPAPI\_API\_KEY` -- optional, for external source checking
 4. Deploy. Render gives you a public URL.
 5. Create an account via `/register` in the browser, or run
-   `python seed_demo.py` once from a Render shell (blocked automatically
-   if `FLASK_ENV=production`, by design).
+`python seed\_demo.py` once from a Render shell (blocked automatically
+if `FLASK\_ENV=production`, by design).
 
-> **Free-tier disk note:** Render's free web service disks are
-> ephemeral -- local SQLite data *and uploaded files* reset on
+> \*\*Free-tier disk note:\*\* Render's free web service disks are
+> ephemeral -- local SQLite data \*and uploaded files\* reset on
 > redeploy/restart. For persistent data, use Render PostgreSQL for the
 > database, and consider object storage for uploaded files in a real
 > deployment.
 
 ## Using PostgreSQL in production
 
-The app reads `DATABASE_URL` from the environment (see `config.py`),
+The app reads `DATABASE\_URL` from the environment (see `config.py`),
 including automatically normalizing the legacy `postgres://` scheme
 some providers use to the `postgresql://` scheme SQLAlchemy 1.4+/2.x
 requires.
 
 1. Create a Render PostgreSQL instance (or any managed Postgres).
-2. Copy its connection string into `DATABASE_URL`.
-3. Redeploy. `db.create_all()` runs at startup and creates any missing
-   tables -- it never drops or overwrites existing data.
+2. Copy its connection string into `DATABASE\_URL`.
+3. Redeploy. `db.create\_all()` runs at startup and creates any missing
+tables -- it never drops or overwrites existing data.
 
 There is no migration tool (e.g. Flask-Migrate/Alembic) wired up yet, so
 schema changes after the first deploy would need to be applied manually
@@ -317,10 +337,10 @@ or by adding one.
 
 ## External source checking (optional)
 
-Set `SERPAPI_API_KEY` to enable checking distinctive passages from the
+Set `SERPAPI\_API\_KEY` to enable checking distinctive passages from the
 uploaded text against a real web search (via SerpAPI). Without a key,
-`utils/external_source_checker.py` returns
-`{"status": "NOT_CONFIGURED", ...}` and the report says exactly that --
+`utils/external\_source\_checker.py` returns
+`{"status": "NOT\_CONFIGURED", ...}` and the report says exactly that --
 it never fakes an external check or silently skips it without telling
 you. When configured, it only checks a couple of distinctive sentences
 (not the whole document) against search-result *snippets*, so it's a
@@ -328,81 +348,80 @@ useful signal, not a full web-wide plagiarism scan.
 
 ## Security notes
 
-- **Passwords**: hashed with Werkzeug (`generate_password_hash` /
-  `check_password_hash`); never stored or logged in plain text.
-- **Rate limiting**: Flask-Limiter caps login (10/min), registration
-  (5/min), uploads (30/hour), and review-case/grading actions
-  (30-60/hour), plus a 200/hour default across every other route --
-  the actual defense against scripted brute-force login attempts and
-  upload/API spam. Verified live: the 10th rapid login attempt within a
-  minute returns `429 Too Many Requests`, not a 5th/10th/20th silent
-  success. For a multi-worker/multi-dyno production deployment, set
-  `RATELIMIT_STORAGE_URI` to a shared backend (e.g. Redis) so limits
-  are enforced consistently across all workers -- the in-memory default
-  only rate-limits per worker process.
-- **Timing-safe login**: logging in with an email that doesn't exist
-  takes the same amount of time as a wrong password for an email that
-  does exist (a fixed dummy password hash is checked either way), so
-  response timing can't be used to enumerate valid accounts.
-- **CSRF**: every form is protected via Flask-WTF's `CSRFProtect`,
-  including delete, re-analyze, case-creation, case-update, and grading
-  actions.
-- **Security headers** on every response: `Content-Security-Policy`
-  (no inline scripts allowed -- all JS lives in `static/js/script.js`),
-  `X-Frame-Options: DENY` (anti-clickjacking), `X-Content-Type-Options:
-  nosniff`, `Referrer-Policy`, `Permissions-Policy`, and
-  `Strict-Transport-Security` when running with secure cookies enabled.
-- **Server-side validation on everything, always** -- every dropdown
-  (work type, pass/fail, review status/priority/final decision) is
-  re-validated against a fixed whitelist on the server regardless of
-  what the client submits, every text field has an explicit
-  server-side length cap (independent of any HTML `maxlength`
-  attribute), and marks are checked for range *and* rejected if
-  `inf`/`nan` is submitted (which `float()` would otherwise accept
-  silently and corrupt any average computed from it). None of this
-  depends on JavaScript running, a form field staying disabled, or any
-  other client-side control -- editing the page in browser devtools
-  and resubmitting only ever hits the same server-side checks a normal
-  submission would.
-- **CSV export is defused against formula/CSV injection**: any
-  exported field starting with `=`, `+`, `-`, `@`, tab, or CR (the
-  characters spreadsheet apps treat as the start of a formula) is
-  prefixed with a leading `'` so Excel/Sheets/LibreOffice always treats
-  it as literal text, never executes it.
-- **External link scheme validation**: URLs returned by the optional
-  external-source search are only ever rendered as clickable links if
-  they start with `http://` or `https://` (checked both where the data
-  is fetched and again in the template) -- this stops a
-  `javascript:`/`data:` URL from a compromised or malicious search
-  result becoming a click-to-execute link in the evidence table.
-- **Secrets**: `SECRET_KEY`, `DATABASE_URL`, and `SERPAPI_API_KEY` all
-  come from environment variables. Production config refuses to start
-  without a real `SECRET_KEY`. No secrets are hardcoded or committed.
-- **Debug mode**: controlled entirely by `FLASK_ENV`; production always
-  runs with `debug=False`, and custom error pages
-  (400/403/404/413/429/500) prevent Flask/Werkzeug tracebacks from
-  reaching a real user. Failed file-extraction exceptions are logged
-  server-side only -- the user sees a generic message, never internal
-  exception text, file paths, or library details.
-- **Session cookies**: `HttpOnly` and `SameSite=Lax` always; `Secure`
-  (HTTPS-only) in production; idle sessions expire after 8 hours.
-- **File uploads**: restricted to a fixed extension allowlist,
-  filenames are sanitized (`secure_filename`) and stored under
-  randomly-generated names (not the original filename) -- so uploaded
-  content is never served back to a browser under a path an attacker
-  could predict or link to directly, and there is no route that serves
-  raw uploaded files at all. Upload size is capped at 10 MB
-  (`MAX_CONTENT_LENGTH`).
-- **Role-based access control**: a `teacher_required` decorator guards
-  every functional route; student-role accounts get a 403, never a
-  silent redirect loop or partial page.
-- **SQL injection**: all queries go through SQLAlchemy's ORM / parameter
-  binding -- no raw string-interpolated SQL anywhere in the codebase.
-- **XSS**: Jinja2 auto-escapes all template output by default, and
-  there is no use of the `|safe` filter or `Markup()` anywhere in the
-  codebase that would bypass that escaping.
-- **Access control**: uploaded work, review cases, and grades can only
-  be viewed, updated, or deleted by the account that created them.
+* **Passwords**: hashed with Werkzeug (`generate\_password\_hash` /
+`check\_password\_hash`); never stored or logged in plain text.
+* **Rate limiting**: Flask-Limiter caps login (10/min), registration
+(5/min), uploads (30/hour), and review-case/grading actions
+(30-60/hour), plus a 200/hour default across every other route --
+the actual defense against scripted brute-force login attempts and
+upload/API spam. Verified live: the 10th rapid login attempt within a
+minute returns `429 Too Many Requests`, not a 5th/10th/20th silent
+success. For a multi-worker/multi-dyno production deployment, set
+`RATELIMIT\_STORAGE\_URI` to a shared backend (e.g. Redis) so limits
+are enforced consistently across all workers -- the in-memory default
+only rate-limits per worker process.
+* **Timing-safe login**: logging in with an email that doesn't exist
+takes the same amount of time as a wrong password for an email that
+does exist (a fixed dummy password hash is checked either way), so
+response timing can't be used to enumerate valid accounts.
+* **CSRF**: every form is protected via Flask-WTF's `CSRFProtect`,
+including delete, re-analyze, case-creation, case-update, and grading
+actions.
+* **Security headers** on every response: `Content-Security-Policy`
+(no inline scripts allowed -- all JS lives in `static/js/script.js`),
+`X-Frame-Options: DENY` (anti-clickjacking), `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and
+`Strict-Transport-Security` when running with secure cookies enabled.
+* **Server-side validation on everything, always** -- every dropdown
+(work type, pass/fail, review status/priority/final decision) is
+re-validated against a fixed whitelist on the server regardless of
+what the client submits, every text field has an explicit
+server-side length cap (independent of any HTML `maxlength`
+attribute), and marks are checked for range *and* rejected if
+`inf`/`nan` is submitted (which `float()` would otherwise accept
+silently and corrupt any average computed from it). None of this
+depends on JavaScript running, a form field staying disabled, or any
+other client-side control -- editing the page in browser devtools
+and resubmitting only ever hits the same server-side checks a normal
+submission would.
+* **CSV export is defused against formula/CSV injection**: any
+exported field starting with `=`, `+`, `-`, `@`, tab, or CR (the
+characters spreadsheet apps treat as the start of a formula) is
+prefixed with a leading `'` so Excel/Sheets/LibreOffice always treats
+it as literal text, never executes it.
+* **External link scheme validation**: URLs returned by the optional
+external-source search are only ever rendered as clickable links if
+they start with `http://` or `https://` (checked both where the data
+is fetched and again in the template) -- this stops a
+`javascript:`/`data:` URL from a compromised or malicious search
+result becoming a click-to-execute link in the evidence table.
+* **Secrets**: `SECRET\_KEY`, `DATABASE\_URL`, and `SERPAPI\_API\_KEY` all
+come from environment variables. Production config refuses to start
+without a real `SECRET\_KEY`. No secrets are hardcoded or committed.
+* **Debug mode**: controlled entirely by `FLASK\_ENV`; production always
+runs with `debug=False`, and custom error pages
+(400/403/404/413/429/500) prevent Flask/Werkzeug tracebacks from
+reaching a real user. Failed file-extraction exceptions are logged
+server-side only -- the user sees a generic message, never internal
+exception text, file paths, or library details.
+* **Session cookies**: `HttpOnly` and `SameSite=Lax` always; `Secure`
+(HTTPS-only) in production; idle sessions expire after 8 hours.
+* **File uploads**: restricted to a fixed extension allowlist,
+filenames are sanitized (`secure\_filename`) and stored under
+randomly-generated names (not the original filename) -- so uploaded
+content is never served back to a browser under a path an attacker
+could predict or link to directly, and there is no route that serves
+raw uploaded files at all. Upload size is capped at 10 MB
+(`MAX\_CONTENT\_LENGTH`).
+* **Role-based access control**: a `teacher\_required` decorator guards
+every functional route; student-role accounts get a 403, never a
+silent redirect loop or partial page.
+* **SQL injection**: all queries go through SQLAlchemy's ORM / parameter
+binding -- no raw string-interpolated SQL anywhere in the codebase.
+* **XSS**: Jinja2 auto-escapes all template output by default, and
+there is no use of the `|safe` filter or `Markup()` anywhere in the
+codebase that would bypass that escaping.
+* **Access control**: uploaded work, review cases, and grades can only
+be viewed, updated, or deleted by the account that created them.
 
 This is a portfolio/classroom-scale project, not an audited enterprise
 system. Before any real institutional deployment, get it independently
@@ -430,21 +449,22 @@ actual matched text before concluding anything.
 **External source check** (when configured) only checks a couple of
 distinctive sentences against search-result snippets from one provider.
 It is not a comprehensive whole-document, whole-internet plagiarism
-scan, and its absence (`NOT_CONFIGURED`) does not mean a document has no
+scan, and its absence (`NOT\_CONFIGURED`) does not mean a document has no
 external source.
 
 **None of these three signals, alone or combined, are proof of academic
-misconduct.** `overall_risk` is a triage aid to help a teacher decide
+misconduct.** `overall\_risk` is a triage aid to help a teacher decide
 what to look at first. **The review case workflow exists to support a
 human decision, not replace one** -- the tool proposes that a case be
 opened; it never sets the case's status, priority, or final decision.
 
 ## Future improvements
 
-- Flask-Migrate/Alembic for schema migrations
-- Persistent object storage for uploaded files in production
-- OCR support for scanned/image-only PDFs
-- PDF export of an individual submission or review case
-- A configurable weighting/threshold panel instead of fixed cutoffs
-- Support for additional external search providers beyond SerpAPI
-- Per-institution admin accounts that can see across all teachers' cases
+* Flask-Migrate/Alembic for schema migrations
+* Persistent object storage for uploaded files in production
+* OCR support for scanned/image-only PDFs
+* PDF export of an individual submission or review case
+* A configurable weighting/threshold panel instead of fixed cutoffs
+* Support for additional external search providers beyond SerpAPI
+* Per-institution admin accounts that can see across all teachers' cases
+
