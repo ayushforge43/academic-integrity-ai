@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Upload student work -- Academic Integrity AI{% endblock %}
+
+{% block content %}
+<div class="page-wrap" style="max-width:640px;">
+  <span class="eyebrow">Teacher upload</span>
+  <h2 style="margin-top:0;">Analyze student work</h2>
+  <p class="muted">
+    Supported: PDF, DOCX, TXT, and common source-code/text files. Maximum
+    upload size: 10&nbsp;MB. Analysis runs automatically as soon as you upload --
+    there's no separate step.
+  </p>
+
+  <div class="panel">
+    <form method="POST" action="{{ url_for('upload_work') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field-row">
+        <div>
+          <label for="student_name">Student name</label>
+          <input type="text" id="student_name" name="student_name" placeholder="Ayush Sharma" required autofocus>
+        </div>
+        <div>
+          <label for="student_identifier">Student ID / roll number (optional)</label>
+          <input type="text" id="student_identifier" name="student_identifier" placeholder="21CS045">
+        </div>
+      </div>
+
+      <label for="title">Work title</label>
+      <input type="text" id="title" name="title" placeholder="e.g. Machine Learning Research Project" required>
+
+      <label for="work_type">Work type</label>
+      <select id="work_type" name="work_type">
+        <option>Assignment</option>
+        <option>Essay</option>
+        <option>Research Paper</option>
+        <option>Project Report</option>
+        <option>Source Code</option>
+        <option>Other Academic Work</option>
+      </select>
+
+      <label for="file">Upload file</label>
+      <input type="file" id="file" name="file" required
+             accept=".pdf,.docx,.txt,.py,.js,.java,.cpp,.c,.h,.cs,.html,.css,.md">
+
+      <p class="muted" style="font-size:0.85rem; margin: 4px 0 18px;">
+        The system extracts readable text, compares it against every other
+        piece of work already uploaded to the system, and checks external
+        sources if a search API is configured. Results are indicators for
+        your review, not proof of misconduct.
+      </p>
+
+      <button type="submit" class="btn btn-primary btn-block">Upload &amp; analyze</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

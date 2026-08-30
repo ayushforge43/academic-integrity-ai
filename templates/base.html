@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Academic Integrity AI{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% set in_app = current_user.is_authenticated and current_user.is_teacher %}
+{% if in_app %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a href="{{ url_for('dashboard') }}" class="brand">
+      <span class="logo-mark">AI</span>
+      <span class="brand-text">Academic<br>Integrity</span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint == 'dashboard' }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </a>
+      <a href="{{ url_for('upload_work') }}" class="{{ 'active' if request.endpoint == 'upload_work' }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
+        Upload work
+      </a>
+      <a href="{{ url_for('review_cases') }}" class="{{ 'active' if request.endpoint in ['review_cases','case_detail'] }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2h6l1 3h4v3H4V5h4z"/><path d="M4 8v12a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V8"/></svg>
+        Review cases
+      </a>
+      <a href="{{ url_for('export_csv') }}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Export CSV
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <span class="user-avatar">{{ current_user.name[:1]|upper }}</span>
+        <span class="user-meta">
+          <span class="user-name">{{ current_user.name }}</span>
+          <span class="role-pill">{{ current_user.role }}</span>
+        </span>
+      </div>
+      <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm btn-block">Log out</a>
+    </div>
+  </aside>
+
+  <div class="app-main">
+{% else %}
+<div class="topbar">
+  <div class="topbar-inner">
+    <a href="{{ url_for('index') }}" class="brand brand-public">
+      <span class="logo-mark">AI</span>
+      Academic Integrity
+    </a>
+    <div class="nav-links">
+      {% if current_user.is_authenticated %}
+        <span class="role-pill">{{ current_user.role }}</span>
+        <span class="muted">{{ current_user.name }}</span>
+        <a href="{{ url_for('logout') }}" class="btn btn-ghost btn-sm">Log out</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Log in</a>
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Get started</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-stack {{ 'app' if in_app }}">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{% block content %}{% endblock %}
+
+{% if in_app %}
+  </div>
+</div>
+{% else %}
+<footer class="site-footer">
+  Academic Integrity AI &mdash; automated AI-assistance &amp; plagiarism indicators for teachers
+</footer>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

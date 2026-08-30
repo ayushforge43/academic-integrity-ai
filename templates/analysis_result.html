@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}{{ work.title }} -- Academic Integrity AI{% endblock %}
+
+{% block content %}
+<div class="page-wrap wide">
+  <div class="section-title">
+    <div>
+      <span class="eyebrow">Evidence pack</span>
+      <h2 style="margin:0;">{{ work.title }}</h2>
+      <p class="muted">
+        {{ work.student_name }}{% if work.student_identifier %} &middot; {{ work.student_identifier }}{% endif %}
+        &middot; {{ work.work_type }} &middot; {{ work.original_filename }}
+        &middot; uploaded {{ work.uploaded_at.strftime("%d %b %Y") if work.uploaded_at else "" }}
+      </p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-sm">&larr; Dashboard</a>
+  </div>
+
+  {% if analysis %}
+
+  <div class="panel" style="margin-bottom:24px; text-align:center;">
+    <span class="eyebrow">Overall risk (computed automatically)</span>
+    <h2 style="margin:8px 0 4px;">
+      <span class="badge badge-{{ analysis.overall_risk|lower }}" style="font-size:1rem; padding:8px 18px;">
+        {{ analysis.overall_risk }}
+      </span>
+    </h2>
+    <p class="muted mb-0" style="margin-top:10px; max-width:620px; margin-left:auto; margin-right:auto;">
+      This is a triage indicator, not proof of AI usage or plagiarism. The final
+      academic-integrity decision is always made by a human reviewer.
+    </p>
+
+    {% if case %}
+      <a href="{{ url_for('case_detail', case_id=case.id) }}" class="btn btn-primary" style="margin-top:16px;">
+        View review case &middot; {{ case.status.replace('_',' ') }}
+      </a>
+    {% elif can_open_case %}
+      <form method="POST" action="{{ url_for('create_review_case', work_id=work.id) }}" style="margin-top:16px; display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary">Open a review case</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:18px; margin-bottom:24px;">
+
+    <div class="panel" style="text-align:center;">
+      <span class="eyebrow">AI assistance indicator</span>
+      <div class="gauge" style="--pct: {{ analysis.ai_score }}; margin:14px auto;">
+        <div class="gauge-value">{{ analysis.ai_level }}</div>
+      </div>
+      <p class="muted mb-0">{{ "%.1f"|format(analysis.ai_score) }}% heuristic score</p>
+    </div>
+
+    <div class="panel" style="text-align:center;">
+      <span class="eyebrow">Internal similarity</span>
+      <div class="gauge" style="--pct: {{ analysis.internal_similarity }}; margin:14px auto;">
+        <div class="gauge-value">{{ "%.0f"|format(analysis.internal_similarity) }}%</div>
+      </div>
+      <p class="muted mb-0">
+        <span class="badge badge-{{ analysis.internal_level|lower }}">{{ analysis.internal_level }}</span><br>
+        vs. {{ analysis.compared_against_count }} other upload(s) in the system
+      </p>
+    </div>
+
+    <div class="panel" style="text-align:center;">
+      <span class="eyebrow">External source check</span>
+      <div class="gauge" style="--pct: {{ analysis.external_similarity }}; margin:14px auto;">
+        <div class="gauge-value">{{ "%.0f"|format(analysis.external_similarity) }}%</div>
+      </div>
+      <p class="muted mb-0">
+        {% if analysis.external_status == "NOT_CONFIGURED" %}
+          <span class="badge badge-neutral">Not configured</span>
+        {% else %}
+          <span class="badge badge-{{ analysis.external_level|lower }}">{{ analysis.external_status }}</span>
+        {% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:24px;">
+    <span class="eyebrow">AI-assistance review signals</span>
+    <ul style="padding-left:18px; margin:10px 0 0;">
+      {% for line in analysis.ai_feedback.split("\n") %}
+        <li style="margin-bottom:6px;">{{ line }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="panel" style="margin-bottom:24px;">
+    <div class="section-title" style="margin-bottom:14px;">
+      <div>
+        <span class="eyebrow">Evidence</span>
+        <h3 style="margin:0;">Matching sources checked</h3>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <form method="POST" action="{{ url_for('reanalyze_work', work_id=work.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ghost btn-sm">Re-run analysis</button>
+        </form>
+        <form method="POST" action="{{ url_for('delete_work', work_id=work.id) }}"
+              class="confirm-submit" data-confirm-message="Delete this upload and its analysis?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+        </form>
+      </div>
+    </div>
+
+    {% if matches %}
+    <div style="overflow:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Type</th>
+            <th>Source</th>
+            <th>Similarity</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in matches %}
+          <tr>
+            <td><span class="badge badge-neutral">{{ m.source_type }}</span></td>
+            <td>
+              {% set safe_url = m.source_url|safe_http_url %}
+              {% if safe_url %}
+                <a href="{{ safe_url }}" target="_blank" rel="noopener noreferrer">{{ m.source_name }}</a>
+              {% else %}
+                {{ m.source_name }}
+              {% endif %}
+            </td>
+            <td>{{ "%.1f"|format(m.similarity) }}%</td>
+            <td class="muted" style="font-size:0.85rem;">{{ m.details or "" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="muted mb-0">
+      No source matches were recorded. This does not prove the work is
+      original -- it only means no significant match was found among the
+      sources checked.
+    </p>
+    {% endif %}
+  </div>
+
+  <div class="panel">
+    <span class="eyebrow">Extracted text preview</span>
+    <div class="code-block" style="max-height:220px;">{{ work.extracted_text[:2000] }}{% if work.extracted_text|length > 2000 %}&hellip;{% endif %}</div>
+  </div>
+
+  {% else %}
+
+  <div class="panel empty-state">
+    <p class="muted">No analysis yet.</p>
+    <form method="POST" action="{{ url_for('reanalyze_work', work_id=work.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary">Run analysis</button>
+    </form>
+  </div>
+
+  {% endif %}
+
+  <div class="panel" style="margin-top:24px;">
+    <div class="section-title" style="margin-bottom:14px;">
+      <div>
+        <span class="eyebrow">Grading</span>
+        <h3 style="margin:0;">Marks &amp; pass/fail</h3>
+        <p class="muted" style="font-size:0.85rem; margin:4px 0 0;">
+          Entirely manual and separate from the integrity check above --
+          you decide the grade.
+        </p>
+      </div>
+      {% if grade and grade.pass_fail != "UNGRADED" %}
+        <span class="badge badge-{{ 'pass' if grade.pass_fail == 'PASS' else 'fail' }}" style="font-size:0.85rem; padding:7px 16px;">
+          {{ grade.pass_fail }}
+          {% if grade.marks_obtained is not none %}
+            &middot; {{ grade.marks_obtained|round(1) }} / {{ grade.max_marks|round(0)|int }}
+            ({{ "%.0f"|format((grade.marks_obtained / grade.max_marks) * 100) }}%)
+          {% endif %}
+        </span>
+      {% endif %}
+    </div>
+
+    <form method="POST" action="{{ url_for('grade_work', work_id=work.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="field-row">
+        <div>
+          <label for="marks_obtained">Marks obtained</label>
+          <input type="number" id="marks_obtained" name="marks_obtained" step="0.01" min="0"
+                 placeholder="e.g. 78"
+                 value="{{ grade.marks_obtained if grade and grade.marks_obtained is not none else '' }}">
+        </div>
+        <div>
+          <label for="max_marks">Out of</label>
+          <input type="number" id="max_marks" name="max_marks" step="0.01" min="0.01"
+                 value="{{ grade.max_marks if grade else 100 }}">
+        </div>
+      </div>
+
+      <label for="pass_fail">Pass / Fail</label>
+      <select id="pass_fail" name="pass_fail">
+        {% for option in pass_fail_options %}
+          <option value="{{ option }}" {{ "selected" if (grade.pass_fail if grade else 'UNGRADED') == option }}>
+            {{ option.title() if option != "UNGRADED" else "Ungraded" }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <label for="grading_notes">Grading notes (optional)</label>
+      <textarea id="grading_notes" name="grading_notes" class="code-input" rows="3"
+                placeholder="Feedback for the student, breakdown of marks, etc.">{{ grade.grading_notes if grade else "" }}</textarea>
+
+      <button type="submit" class="btn btn-primary">Save grade</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

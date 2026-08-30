@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Dashboard -- Academic Integrity AI{% endblock %}
+
+{% block content %}
+<div class="page-wrap wide">
+  <div class="section-title">
+    <div>
+      <span class="eyebrow">Your workspace</span>
+      <h2 style="margin:0;">Dashboard</h2>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a href="{{ url_for('export_csv') }}" class="btn btn-ghost">Export CSV</a>
+      <a href="{{ url_for('upload_work') }}" class="btn btn-primary">+ Upload student work</a>
+    </div>
+  </div>
+
+  <!-- Stat cards -->
+  <div class="stat-grid">
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.total_works }}</div>
+      <div class="stat-label">Total uploads</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.total_analyzed }}</div>
+      <div class="stat-label">Analyzed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.open_cases }}</div>
+      <div class="stat-label">Open cases</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.in_review_cases }}</div>
+      <div class="stat-label">In review</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.high_risk_works }}</div>
+      <div class="stat-label">High risk</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.critical_risk_works }}</div>
+      <div class="stat-label">Critical risk</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.avg_ai_score }}%</div>
+      <div class="stat-label">Avg AI score</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.avg_similarity }}%</div>
+      <div class="stat-label">Avg similarity</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.graded_count }}</div>
+      <div class="stat-label">Graded</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.passed_count }}</div>
+      <div class="stat-label">Passed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.failed_count }}</div>
+      <div class="stat-label">Failed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">{{ stats.avg_marks_percent if stats.avg_marks_percent is not none else "--" }}{{ "%" if stats.avg_marks_percent is not none }}</div>
+      <div class="stat-label">Avg marks</div>
+    </div>
+  </div>
+
+  {% if stats.total_analyzed > 0 %}
+  <div class="panel" style="margin-bottom:26px;">
+    <span class="eyebrow">Risk distribution</span>
+    <div class="bar-chart">
+      {% for level in risk_levels %}
+        {% set count = stats.risk_counts[level] %}
+        {% set max_count = stats.risk_counts.values() | max %}
+        {% set height_pct = ((count / max_count) * 100) if max_count > 0 else 0 %}
+        <div class="bar-col">
+          <div class="bar-count">{{ count }}</div>
+          <div class="bar {{ level|lower }}"
+               style="height:{{ height_pct }}%; min-height:{{ '4px' if count == 0 else '10px' }}; background: var({{ '--green' if level == 'LOW' else '--amber' if level == 'MEDIUM' else '--red' if level == 'HIGH' else '--maroon' }});"></div>
+          <div class="bar-label">{{ level }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Search / filter / sort -->
+  <form method="GET" action="{{ url_for('dashboard') }}" class="filter-row">
+    <div class="field">
+      <label for="q">Search</label>
+      <input type="text" id="q" name="q" placeholder="Student name, ID, or title" value="{{ filters.q }}">
+    </div>
+    <div class="field">
+      <label for="work_type">Work type</label>
+      <select id="work_type" name="work_type">
+        <option value="">All types</option>
+        {% for wt in work_types %}
+          <option value="{{ wt }}" {{ "selected" if filters.work_type == wt }}>{{ wt }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="risk">Risk level</label>
+      <select id="risk" name="risk">
+        <option value="">Any risk</option>
+        {% for level in risk_levels %}
+          <option value="{{ level }}" {{ "selected" if filters.risk == level }}>{{ level }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="review_status">Review status</label>
+      <select id="review_status" name="review_status">
+        <option value="">Any status</option>
+        <option value="NONE" {{ "selected" if filters.review_status == "NONE" }}>No case</option>
+        {% for status in review_statuses %}
+          <option value="{{ status }}" {{ "selected" if filters.review_status == status }}>{{ status.replace('_',' ') }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="grade_status">Grade</label>
+      <select id="grade_status" name="grade_status">
+        <option value="">Any grade</option>
+        {% for option in pass_fail_options %}
+          <option value="{{ option }}" {{ "selected" if filters.grade_status == option }}>{{ option.title() if option != "UNGRADED" else "Ungraded" }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort" name="sort">
+        <option value="newest" {{ "selected" if filters.sort == "newest" }}>Newest first</option>
+        <option value="oldest" {{ "selected" if filters.sort == "oldest" }}>Oldest first</option>
+        <option value="risk" {{ "selected" if filters.sort == "risk" }}>Highest risk</option>
+        <option value="similarity" {{ "selected" if filters.sort == "similarity" }}>Highest similarity</option>
+        <option value="ai" {{ "selected" if filters.sort == "ai" }}>Highest AI score</option>
+        <option value="marks" {{ "selected" if filters.sort == "marks" }}>Highest marks</option>
+        <option value="name" {{ "selected" if filters.sort == "name" }}>Student name</option>
+      </select>
+    </div>
+    <div class="field">
+      <button type="submit" class="btn btn-primary">Apply</button>
+    </div>
+    {% if filters.q or filters.work_type or filters.risk or filters.review_status or filters.grade_status %}
+    <div class="field">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Clear</a>
+    </div>
+    {% endif %}
+  </form>
+
+  {% if rows %}
+  <div class="panel" style="padding:0; overflow:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Work</th>
+          <th>Type</th>
+          <th>AI</th>
+          <th>Similarity</th>
+          <th>Overall risk</th>
+          <th>Review case</th>
+          <th>Grade</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          {% set work = row.work %}
+          {% set analysis = row.analysis %}
+          {% set case = row.case %}
+          {% set grade = row.grade %}
+        <tr>
+          <td>
+            <strong>{{ work.student_name }}</strong>
+            {% if work.student_identifier %}<br><span class="muted" style="font-size:0.8rem;">{{ work.student_identifier }}</span>{% endif %}
+          </td>
+          <td>{{ work.title }}</td>
+          <td><span class="badge badge-neutral">{{ work.work_type }}</span></td>
+          <td>{% if analysis %}<span class="badge badge-{{ analysis.ai_level|lower }}">{{ analysis.ai_level }}</span>{% else %}&mdash;{% endif %}</td>
+          <td>{% if analysis %}{{ "%.0f"|format(analysis.internal_similarity) }}%{% else %}&mdash;{% endif %}</td>
+          <td>{% if analysis %}<span class="badge badge-{{ analysis.overall_risk|lower }}">{{ analysis.overall_risk }}</span>{% else %}<span class="badge badge-neutral">Not analyzed</span>{% endif %}</td>
+          <td>
+            {% if case %}
+              <a href="{{ url_for('case_detail', case_id=case.id) }}"><span class="badge badge-{{ case.status|lower }}">{{ case.status.replace('_',' ') }}</span></a>
+            {% else %}
+              <span class="muted" style="font-size:0.82rem;">None</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if grade and grade.pass_fail != "UNGRADED" %}
+              <span class="badge badge-{{ 'pass' if grade.pass_fail == 'PASS' else 'fail' }}">{{ grade.pass_fail }}</span>
+              {% if grade.marks_obtained is not none %}
+                <br><span class="muted" style="font-size:0.78rem;">{{ grade.marks_obtained|round(1) }}/{{ grade.max_marks|round(0)|int }}</span>
+              {% endif %}
+            {% else %}
+              <span class="muted" style="font-size:0.82rem;">Ungraded</span>
+            {% endif %}
+          </td>
+          <td><a href="{{ url_for('work_result', work_id=work.id) }}" class="btn btn-ghost btn-sm">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% elif stats.total_works > 0 %}
+  <div class="panel empty-state">
+    <h3>No uploads match these filters</h3>
+    <p class="muted mb-0">Try clearing a filter or searching for something else.</p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost" style="margin-top:10px;">Clear filters</a>
+  </div>
+  {% else %}
+  <div class="panel empty-state">
+    <h3>No student work uploaded yet</h3>
+    <p class="muted">Upload an assignment, research paper, project report, essay, or
+    source file, and it will be analyzed automatically.</p>
+    <a href="{{ url_for('upload_work') }}" class="btn btn-primary" style="margin-top:10px;">Upload student work</a>
+  </div>
+  {% endif %}
+
+  {% if recent_cases %}
+  <div class="section-title" style="margin-top:34px;">
+    <h3 style="margin:0;">Recent review cases</h3>
+    <a href="{{ url_for('review_cases') }}" class="btn btn-ghost btn-sm">View all &rarr;</a>
+  </div>
+  <div class="card-grid">
+    {% for case in recent_cases %}
+    <div class="card">
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <span class="badge badge-{{ case.status|lower }}">{{ case.status.replace('_',' ') }}</span>
+        <span class="badge badge-neutral">{{ case.priority }}</span>
+      </div>
+      <p class="muted mb-0" style="font-size:0.85rem;">Final decision: {{ case.final_decision.replace('_',' ') }}</p>
+      <a href="{{ url_for('case_detail', case_id=case.id) }}" class="btn btn-ghost btn-sm" style="margin-top:12px;">Open case</a>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

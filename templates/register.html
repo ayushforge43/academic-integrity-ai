@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Create account -- Academic Integrity AI{% endblock %}
+
+{% block content %}
+<div class="page-wrap" style="max-width:460px;">
+  <div class="panel">
+    <span class="eyebrow">Get started</span>
+    <h2 style="margin-top:0;">Create your account</h2>
+
+    <form method="POST" action="{{ url_for('register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="name">Full name</label>
+      <input type="text" id="name" name="name" placeholder="Ayush Sharma" required autofocus>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="you@school.edu" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" placeholder="At least 8 characters" minlength="8" required>
+
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+
+    <p class="muted" style="margin-top:18px; text-align:center; font-size:0.88rem;">
+      Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

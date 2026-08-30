@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Academic Integrity AI -- AI-assistance & plagiarism indicators for teachers{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="hero-grid">
+    <div>
+      <span class="eyebrow">For teachers &amp; institutions</span>
+      <h1>Upload student work. <span class="accent">Get a full integrity report in seconds.</span></h1>
+      <p class="lede">
+        Academic Integrity AI lets teachers upload assignments, research papers,
+        project reports, essays, and source code, then automatically checks each
+        one for AI-assistance indicators and potential plagiarism -- comparing it
+        against every other submission in the system. The tool does the analysis;
+        you make the final call.
+      </p>
+      <div class="hero-actions">
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Create free account</a>
+        <a href="{{ url_for('login') }}" class="btn btn-ghost">Log in</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="visual-header">
+        <span class="visual-title">Evidence pack &mdash; ML Overview Essay</span>
+        <span class="badge badge-medium">MEDIUM</span>
+      </div>
+      <div class="mini-report-row">
+        <span class="label">AI assistance indicator</span>
+        <span class="badge badge-medium">MEDIUM</span>
+      </div>
+      <div class="mini-report-row">
+        <span class="label">Internal similarity</span>
+        <span class="badge badge-medium">61%</span>
+      </div>
+      <div class="mini-report-row">
+        <span class="label">External source check</span>
+        <span class="badge badge-neutral">Not configured</span>
+      </div>
+      <div class="mini-report-row">
+        <span class="label">Review case</span>
+        <span class="badge badge-open">Open</span>
+      </div>
+      <p class="muted" style="font-size:0.8rem; margin:16px 0 0;">
+        Indicators only &mdash; not proof of AI usage or plagiarism.
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="feature-strip">
+  <div class="card">
+    <span class="num">01 / upload</span>
+    <h3>Any kind of work</h3>
+    <p class="muted mb-0">Assignments, research papers, project reports,
+    essays, or source code -- PDF, DOCX, TXT, or common code files.</p>
+  </div>
+  <div class="card">
+    <span class="num">02 / analyze</span>
+    <h3>Fully automatic</h3>
+    <p class="muted mb-0">The moment a file is uploaded, the tool checks it
+    against every other submission in the system, scans for AI-assistance
+    signals, and checks external sources if configured.</p>
+  </div>
+  <div class="card">
+    <span class="num">03 / decide</span>
+    <h3>You make the call</h3>
+    <p class="muted mb-0">Flagged work can become a review case you track --
+    status, notes, and a final decision. The tool never decides for you.</p>
+  </div>
+</div>
+{% endblock %}

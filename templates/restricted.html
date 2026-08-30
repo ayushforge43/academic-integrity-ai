@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Restricted -- Academic Integrity AI{% endblock %}
+
+{% block content %}
+<div class="page-wrap" style="max-width:520px; text-align:center; padding-top:80px;">
+  <span class="eyebrow" style="justify-content:center; display:flex;">Student account</span>
+  <h2 style="margin:10px 0 12px;">This area is for teachers</h2>
+  <p class="muted">
+    You're logged in with a student-level account. The upload, analysis, and
+    review-case tools on this platform are only available to teacher accounts.
+    If you believe this is a mistake, contact your institution's administrator.
+  </p>
+  <a href="{{ url_for('logout') }}" class="btn btn-ghost" style="margin-top:14px;">Log out</a>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }} -- Academic Integrity AI{% endblock %}
+
+{% block content %}
+<div class="page-wrap" style="max-width:520px; text-align:center; padding-top:80px;">
+  <span class="eyebrow" style="justify-content:center; display:flex;">Error {{ code }}</span>
+  <h2 style="margin:10px 0 12px;">{{ message }}</h2>
+  <p class="muted">
+    {% if code == 404 %}
+      The page or resource you're looking for doesn't exist or may have been removed.
+    {% elif code == 403 %}
+      You're logged in, but this page isn't available for your account.
+    {% elif code == 500 %}
+      An unexpected error occurred. Please try again, and let us know if it keeps happening.
+    {% else %}
+      Please check your request and try again.
+    {% endif %}
+  </p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary" style="margin-top:14px;">Back to home</a>
+</div>
+{% endblock %}

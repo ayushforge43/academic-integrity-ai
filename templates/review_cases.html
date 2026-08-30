@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Review cases -- Academic Integrity AI{% endblock %}
+
+{% block content %}
+<div class="page-wrap wide">
+  <div class="section-title">
+    <div>
+      <span class="eyebrow">Human review workflow</span>
+      <h2 style="margin:0;">Review cases</h2>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-sm">&larr; Dashboard</a>
+  </div>
+
+  <p class="muted" style="max-width:720px;">
+    A review case is opened when a teacher chooses to formally investigate a
+    flagged upload. Opening a case never declares a student guilty -- every
+    case starts as <strong>OPEN</strong> with final decision <strong>PENDING</strong>,
+    and only a teacher can change that.
+  </p>
+
+  <div class="tab-row">
+    <a href="{{ url_for('review_cases') }}" class="tab-link {{ 'active' if not filters.status }}">All</a>
+    {% for status in statuses %}
+      <a href="{{ url_for('review_cases', status=status, priority=filters.priority) }}"
+         class="tab-link {{ 'active' if filters.status == status }}">{{ status.replace('_',' ') }}</a>
+    {% endfor %}
+  </div>
+
+  <form method="GET" action="{{ url_for('review_cases') }}" class="filter-row">
+    <input type="hidden" name="status" value="{{ filters.status }}">
+    <div class="field">
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority" class="auto-submit">
+        <option value="">Any priority</option>
+        {% for p in priorities %}
+          <option value="{{ p }}" {{ "selected" if filters.priority == p }}>{{ p }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </form>
+
+  {% if rows %}
+  <div class="panel" style="padding:0; overflow:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Work</th>
+          <th>Overall risk</th>
+          <th>Status</th>
+          <th>Priority</th>
+          <th>Final decision</th>
+          <th>Opened</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          {% set case = row.case %}
+          {% set work = row.work %}
+          {% set analysis = row.analysis %}
+        <tr>
+          <td><strong>{{ work.student_name if work else "Unknown" }}</strong></td>
+          <td>{{ work.title if work else "(deleted work)" }}</td>
+          <td>{% if analysis %}<span class="badge badge-{{ analysis.overall_risk|lower }}">{{ analysis.overall_risk }}</span>{% else %}&mdash;{% endif %}</td>
+          <td><span class="badge badge-{{ case.status|lower }}">{{ case.status.replace('_',' ') }}</span></td>
+          <td><span class="badge badge-neutral">{{ case.priority }}</span></td>
+          <td class="muted" style="font-size:0.85rem;">{{ case.final_decision.replace('_',' ') }}</td>
+          <td class="muted" style="font-size:0.85rem;">{{ case.created_at.strftime("%d %b %Y") if case.created_at else "" }}</td>
+          <td><a href="{{ url_for('case_detail', case_id=case.id) }}" class="btn btn-ghost btn-sm">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="panel empty-state">
+    <h3>No review cases {{ ("with status " ~ filters.status.replace('_',' ')) if filters.status else "" }}{{ (" and priority " ~ filters.priority) if filters.priority else "" }}</h3>
+    <p class="muted mb-0">
+      Cases can be opened from any upload's report once it's flagged MEDIUM
+      risk or above.
+    </p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost" style="margin-top:10px;">Go to dashboard</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
